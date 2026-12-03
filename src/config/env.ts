@@ -29,4 +29,7 @@ export const env = {
     ipRequestsPerHour: Number(process.env.PASSWORD_RECOVERY_IP_REQUESTS_PER_HOUR ?? 20),
     temporaryPasswordLength: 12,
   },
+  keepAlive: {
+    cron: process.env.KEEP_ALIVE_CRON ?? '0 3 * * 1,4',
+  },
 } as const;

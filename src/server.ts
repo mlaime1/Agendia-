@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { app } from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import { startKeepAliveScheduler } from './modules/settings/scheduler';
 
 (BigInt.prototype as any).toJSON = function () {
   return this.toString();
@@ -27,6 +28,8 @@ const startServer = async (): Promise<void> => {
   });
 
   await logDatabaseStatus();
+
+  startKeepAliveScheduler();
 };
 
 startServer();
