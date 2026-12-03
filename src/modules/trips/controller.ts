@@ -47,7 +47,7 @@ export const tripController = {
         return res.status(400).json({ success: false, message: 'from y to son requeridos' });
       }
 
-      const trips = await tripService.getByDateRange(clientId, new Date(from), new Date(to), req.user);
+      const trips = await tripService.getByDateRange(clientId, from, to, req.user);
       res.json({ success: true, data: trips });
     } catch (error) { next(error); }
   },
