@@ -8,6 +8,7 @@ import authRoutes from '../modules/auth/routes';
 import invitationsRoutes from '../modules/invitations/routes';
 import schedulesRoutes from '../modules/schedules/routes';
 import itineraryRoutes from '../modules/itinerary/routes';
+import settingsRoutes from '../modules/settings/routes';
 import { prisma } from '../config/prisma';
 
 const router = Router();
@@ -30,5 +31,6 @@ router.use('/summaries', summaryRoutes);
 router.use('/payments', paymentRoutes);
 router.use('/invitations', invitationsRoutes);
 router.use('/itineraries', itineraryRoutes);
+router.use('/settings', settingsRoutes);
 
 export default router;

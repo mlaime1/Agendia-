@@ -256,3 +256,11 @@ model service_schedules {
   @@unique([client_id, day_of_week, pickup_time])
   @@index([client_id])
 }
+
+/// Runtime configuration that can be toggled without a deploy, such as the
+/// database keep-alive switch used to survive the off-season.
+model app_settings {
+  key        String   @id @db.VarChar
+  value      Json     @db.JsonB
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+}

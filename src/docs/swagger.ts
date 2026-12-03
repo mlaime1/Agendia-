@@ -325,6 +325,41 @@ const swaggerDefinition: swaggerJsdoc.Options['definition'] = {
     },
   },
   paths: {
+    // ── Settings ───────────────────────────────────────────────────
+    '/settings/keep-alive': {
+      get: {
+        tags: ['Settings'],
+        summary: 'Estado del keep-alive de la base de datos',
+        responses: {
+          200: { description: 'Switch actual, último ping y resultado' },
+          401: { description: 'No autenticado' },
+          403: { description: 'Sin permisos' },
+        },
+      },
+      put: {
+        tags: ['Settings'],
+        summary: 'Activar o desactivar el keep-alive de la base de datos',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['enabled'],
+                properties: { enabled: { type: 'boolean', example: false } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Switch actualizado' },
+          400: { description: 'enabled ausente o no booleano' },
+          401: { description: 'No autenticado' },
+          403: { description: 'Sin permisos' },
+        },
+      },
+    },
+
     // ── Health ─────────────────────────────────────────────────────
     '/health': {
       get: {
