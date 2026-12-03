@@ -145,17 +145,30 @@ export const tripService = {
     })
   },
 
-  async getByDateRange(client_id: bigint, from: Date, to: Date, user?: AuthUser) {
+  async getByDateRange(client_id: bigint, from: string, to: string, user?: AuthUser) {
     const authUser = requireAuth(user)
     const level = await getClientAccessLevel(authUser, client_id)
     if (level === 'none') {
       throw new AppError('No tienes acceso a este cliente', 403)
     }
 
+    // `from` y `to` son claves de día (YYYY-MM-DD) en la zona horaria del cliente.
+    // Anclarlas con `new Date()` las deja en medianoche UTC: en husos negativos eso
+    // recorta el último día del rango (los viajes de ese día quedan fuera) y adelanta
+    // el inicio del primero. Hay que resolver los límites en la zona del cliente.
+    const client = await prisma.passenger.findUnique({
+      where: { id: client_id },
+      select: { timezone: true },
+    })
+    if (!client) throw new AppError('Cliente no encontrado', 404)
+
     return prisma.trips.findMany({
       where: {
         client_id,
-        trip_date: { gte: from, lte: to },
+        trip_date: {
+          gte: toUTC(`${from}T00:00:00`, client.timezone),
+          lte: toUTC(`${to}T23:59:59.999`, client.timezone),
+        },
       },
       include: { routes: true, rates: true, users: true },
       orderBy: { trip_date: 'asc' },

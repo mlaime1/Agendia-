@@ -190,14 +190,37 @@ describe('trips/service', () => {
   describe('getByDateRange', () => {
     it('should return trips within date range when user has access', async () => {
       mockCalendarAuth.getClientAccessLevel.mockResolvedValue('full')
-      const from = new Date('2025-01-01')
-      const to = new Date('2025-01-31')
+      mockPrisma.passenger.findUnique.mockResolvedValue({ timezone: 'America/Argentina/Buenos_Aires' })
       const mockTrips = [{ id: BigInt(1) }]
       mockPrisma.trips.findMany.mockResolvedValue(mockTrips)
 
-      const result = await tripService.getByDateRange(BigInt(5), from, to, driverUser)
+      const result = await tripService.getByDateRange(BigInt(5), '2025-01-01', '2025-01-31', driverUser)
 
       expect(result).toEqual(mockTrips)
+    })
+
+    it('should cover the entire last day of the range in the client timezone', async () => {
+      mockCalendarAuth.getClientAccessLevel.mockResolvedValue('full')
+      mockPrisma.passenger.findUnique.mockResolvedValue({ timezone: 'America/Argentina/Buenos_Aires' })
+      mockPrisma.trips.findMany.mockResolvedValue([])
+
+      await tripService.getByDateRange(BigInt(5), '2026-09-01', '2026-09-30', driverUser)
+
+      const where = mockPrisma.trips.findMany.mock.calls[0][0].where
+      expect(where.trip_date.gte).toEqual(new Date('2026-09-01T03:00:00.000Z'))
+      expect(where.trip_date.lte).toEqual(new Date('2026-10-01T02:59:59.999Z'))
+    })
+
+    it('should include that day when from and to are the same date', async () => {
+      mockCalendarAuth.getClientAccessLevel.mockResolvedValue('full')
+      mockPrisma.passenger.findUnique.mockResolvedValue({ timezone: 'America/Argentina/Buenos_Aires' })
+      mockPrisma.trips.findMany.mockResolvedValue([])
+
+      await tripService.getByDateRange(BigInt(5), '2026-09-30', '2026-09-30', driverUser)
+
+      const where = mockPrisma.trips.findMany.mock.calls[0][0].where
+      expect(where.trip_date.gte).toEqual(new Date('2026-09-30T03:00:00.000Z'))
+      expect(where.trip_date.lte).toEqual(new Date('2026-10-01T02:59:59.999Z'))
     })
   })
 
